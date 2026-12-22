@@ -27,16 +27,7 @@ label { display: grid; gap: 4px; }
 a { color: var(--main); }
 :root{color-scheme:light}[hidden]{display:none}#side{position:fixed;top:0;bottom:0;left:0;width:128px;background:var(--ink);padding:calc(16px + env(safe-area-inset-top,0px)) 10px 16px;display:flex;flex-direction:column;gap:6px}
 #side[hidden]{display:none}#side b,#side a{color:#fff;text-decoration:none;padding:8px}#side a.on{background:var(--main);border-radius:8px}
-body.in{padding-left:128px} /* Hide sidebar on mobile screens */
-@media (max-width: 600px) {
-    #side {
-        display: none !important;
-    }
-
-    body.in {
-        padding-left: 0;
-    }
-}</style></head><body><aside id="side" hidden><b>Pocket Money</b><a href="#index">Home</a><a href="#dashboard">Dashboard</a><a href="#storage">Storage</a><a href="#login" id="logout">Log out</a></aside><div id="p-index"><main>
+body.in{padding-left:128px}</style></head><body><aside id="side" hidden><b>Pocket Money</b><a href="#index">Home</a><a href="#dashboard">Dashboard</a><a href="#storage">Storage</a><a href="#login" id="logout">Log out</a></aside><div id="p-index"><main>
     <section class="hero center">
       <h1>Will your money last this month?</h1>
       <p>Track your spending and know what you can safely spend today.</p>
