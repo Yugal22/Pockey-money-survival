@@ -1,0 +1,32 @@
+/* Mobile responsive design */
+@media (max-width: 600px) {
+    #side {
+        display: none !important;
+    }
+
+    body.in {
+        padding-left: 0;
+    }
+
+    main {
+        margin: 16px auto;
+        padding: 0 12px;
+    }
+
+    .hero {
+        padding: 18px;
+    }
+
+    .hero strong {
+        font-size: 2.2rem;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth {
+        margin: 16px auto;
+        padding: 20px;
+    }
+}
