@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pocket Money Survival preview</title><meta name="claude:search" content="A demo student expense tracker with a safe daily spending limit, health bar, run-out date and affordability check. Indigo and white cards; sample data is not saved."><style>:root { --ink:#1d1b3a; --bg:#eeedf8; --card:#fff; --main:#4c3fd1; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
+nav { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; background: var(--ink); }
+nav a { color: #fff; text-decoration: none; }
+main { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+form { display: grid; gap: 10px; }
+input, select, button { font: inherit; padding: 10px; border: 1px solid #c8c5e6; border-radius: 8px; }
+button { background: var(--main); color: #fff; border: 0; cursor: pointer; }
+.hero { background: var(--main); color: #fff; border-radius: 20px; padding: 24px; }
+.hero strong { display: block; font-size: 3rem; line-height: 1.1; }
+.bar { height: 16px; background: #ffffff40; border-radius: 8px; overflow: hidden; margin: 16px 0 8px; }
+#health { height: 100%; width: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+.card { background: var(--card); border-radius: 14px; padding: 16px; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e3e1f3; }
+li button { padding: 2px 8px; }
+progress { width: 45%; accent-color: var(--main); }
+.center { text-align: center; padding: 48px 24px; }
+.center h1 { font-size: 2.2rem; margin-top: 0; }
+.btn { display: inline-block; background: #fff; color: var(--main); padding: 12px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.auth { max-width: 400px; margin: 24px auto; padding: 28px; }
+.auth h1 { margin-top: 0; font-size: 1.6rem; }
+label { display: grid; gap: 4px; }
+a { color: var(--main); }
+:root{color-scheme:light}[hidden]{display:none}#side{position:fixed;top:0;bottom:0;left:0;width:128px;background:var(--ink);padding:calc(16px + env(safe-area-inset-top,0px)) 10px 16px;display:flex;flex-direction:column;gap:6px}
+#side[hidden]{display:none}#side b,#side a{color:#fff;text-decoration:none;padding:8px}#side a.on{background:var(--main);border-radius:8px}
+body.in{padding-left:128px}</style></head><body><aside id="side" hidden><b>Pocket Money</b><a href="#index">Home</a><a href="#dashboard">Dashboard</a><a href="#storage">Storage</a><a href="#login" id="logout">Log out</a></aside><div id="p-index"><main>
+    <section class="hero center">
+      <h1>Will your money last this month?</h1>
+      <p>Track your spending and know what you can safely spend today.</p>
+      <a class="btn" href="#dashboard">Go to dashboard</a>
+    </section>
+    <div class="grid">
+      <section class="card"><h2>Daily limit</h2><p>See how much you can spend each day until month end.</p></section>
+      <section class="card"><h2>Health bar</h2><p>Green, yellow or red shows how you are doing.</p></section>
+      <section class="card"><h2>Can I afford it?</h2><p>Check a price before you buy.</p></section>
+    </div>
+  </main></div><div id="p-login" hidden><main>
+    <section class="card auth">
+      <h1>Welcome back</h1>
+      <form data-api="/api/auth/login">
+        <label>Email<input name="email" type="email" required></label>
+        <label>Password<input name="password" type="password" required></label>
+        <button>Log in</button>
+        <p role="status"></p>
+      </form>
+      <p>New here? <a href="register.html">Create an account</a></p>
+    </section>
+  </main></div><div id="p-register" hidden><main>
+    <section class="card auth">
+      <h1>Create your account</h1>
+      <form data-api="/api/auth/register">
+        <label>Name<input name="name" required></label>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Password<input name="password" type="password" minlength="6" required></label>
+        <button>Create account</button>
+        <p role="status"></p>
+      </form>
+      <p>Already registered? <a href="login.html">Log in</a></p>
+    </section>
+  </main></div><div id="p-dashboard" hidden><main>
+    <section class="hero">
+      You can safely spend today
+      <strong id="daily">…</strong>
+      <div class="bar"><div id="health"></div></div>
+      <p id="summary" role="status"></p>
+      <p id="runout"></p>
+    </section>
+    <div class="grid">
+      <section class="card"><h2>Add expense</h2>
+        <form id="expenseForm">
+          <input name="amount" type="number" min="1" step="0.01" placeholder="Amount (₹)" required>
+          <select name="category"><option>Food</option><option>Travel</option><option>Books</option><option>Fees</option><option>Fun</option><option>Other</option></select>
+          <input name="date" type="date" required>
+          <input name="note" placeholder="Note (optional)">
+          <button>Add expense</button>
+        </form>
+      </section>
+      <section class="card"><h2>Can I afford it?</h2>
+        <form id="affordForm">
+          <input name="price" type="number" min="1" placeholder="Price (₹)" required>
+          <button>Check</button>
+          <p id="verdict" role="status"></p>
+        </form>
+        <h2>Monthly budget</h2>
+        <form id="budgetForm">
+          <input name="budget" type="number" min="0" placeholder="Budget (₹)" required>
+          <button>Save budget</button>
+        </form>
+      </section>
+      <section class="card"><h2>Where it went</h2><ul id="totals"></ul></section>
+      <section class="card"><h2>Expenses</h2><input id="search" placeholder="Search date, category or note"><ul id="list"></ul></section>
+    </div>
+  </main></div><div id="p-storage" hidden><main><h1>Storage</h1><section class="card"><p id="count"></p><ul id="saved"></ul><button id="wipe">Delete all my expenses</button></section></main></div><script>const mem={};
+function read(k,d){try{return JSON.parse(localStorage.getItem('pm:'+k))??mem[k]??d}catch{return mem[k]??d}}
+function write(k,v){mem[k]=v;try{localStorage.setItem('pm:'+k,JSON.stringify(v))}catch{}}
+async function api(path,method='GET',body){
+const key='data:'+read('user','guest'),db=read(key,{budget:0,expenses:[]});
+if(method==='POST')db.expenses.push({...body,_id:String(Date.now())});
+if(method==='PUT'){if(path==='/budget')db.budget=body.budget;else db.expenses=db.expenses.map(x=>'/'+x._id===path?{...x,...body}:x)}
+if(method==='DELETE')db.expenses=db.expenses.filter(x=>'/'+x._id!==path);
+db.expenses.sort((x,y)=>y.date.localeCompare(x.date));
+if(method!=='GET')write(key,db);
+return db;}
+const $ = id => document.getElementById(id);
+const now = new Date();
+let editId = null;
+let left = 0, daysLeft = 1;
+const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+$('expenseForm').date.value = today;
+
+function item(text) {
+  const li = document.createElement('li');
+  li.textContent = text;
+  return li;
+}
+
+async function load() {
+  const { budget, expenses } = await api('');
+  const totals = {};
+  let spent = 0;
+  $('list').replaceChildren(...expenses.map(x => {
+    if (x.date.startsWith(today.slice(0, 7))) {
+      spent += x.amount;
+      totals[x.category] = (totals[x.category] || 0) + x.amount;
+    }
+    const li = item(`${x.date} · ${x.category} · ₹${x.amount} ${x.note || ''}`);
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    del.onclick = () => run(() => api('/' + x._id, 'DELETE'));
+    const edit = document.createElement('button');
+    edit.textContent = 'Edit';
+    edit.onclick = () => {
+      const form = $('expenseForm');
+      for (const k of ['amount', 'category', 'date', 'note']) form[k].value = x[k] || '';
+      editId = x._id;
+      form.querySelector('button').textContent = 'Save changes';
+      form.scrollIntoView();
+    };
+    li.append(edit, del);
+    return li;
+  }));
+  $('totals').replaceChildren(...Object.entries(totals).map(([c, t]) => {
+    const li = item(`${c} ₹${t.toFixed(0)}`);
+    const bar = document.createElement('progress');
+    bar.max = spent;
+    bar.value = t;
+    li.append(bar);
+    return li;
+  }));
+  const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  daysLeft = days - now.getDate() + 1;
+  left = budget - spent;
+  $('daily').textContent = `₹${Math.max(0, Math.floor(left / daysLeft))}`;
+  const share = budget ? Math.max(0, left / budget) : 0;
+  const pace = daysLeft / days;
+  $('health').style.width = `${Math.min(1, share) * 100}%`;
+  $('health').style.background = share >= pace ? '#5ee08a' : share >= pace / 2 ? '#ffd166' : '#ff6b6b';
+  $('summary').textContent = `₹${left.toFixed(0)} left of ₹${budget}, ${daysLeft} days to go.`;
+  const perDay = spent / now.getDate();
+  const lasts = perDay ? Math.floor(Math.max(0, left) / perDay) : daysLeft;
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + lasts);
+  $('runout').textContent = !budget ? 'Set a monthly budget to begin.'
+    : left <= 0 ? 'Your budget for this month is used up.'
+    : lasts >= daysLeft ? 'At this pace, your money lasts the month.'
+    : `At this pace, your money runs out around ${end.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.`;
+}
+
+async function run(action) {
+  try {
+    if (action) await action();
+    await load();
+  } catch (err) {
+    $('summary').textContent = err.message;
+  }
+}
+
+$('affordForm').onsubmit = e => {
+  e.preventDefault();
+  const rest = left - Number(e.target.price.value);
+  $('verdict').textContent = rest < 0
+    ? `No. You are ₹${(-rest).toFixed(0)} short.`
+    : `Yes, but your daily limit becomes ₹${Math.floor(rest / daysLeft)}.`;
+};
+$('budgetForm').onsubmit = e => {
+  e.preventDefault();
+  run(() => api('/budget', 'PUT', { budget: Number(e.target.budget.value) }));
+};
+$('expenseForm').onsubmit = e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  run(async () => {
+    await api(editId ? '/' + editId : '', editId ? 'PUT' : 'POST', { ...data, amount: Number(data.amount) });
+    editId = null;
+    e.target.querySelector('button').textContent = 'Add expense';
+    e.target.reset();
+    e.target.date.value = today;
+  });
+};
+const filter = () => {
+  const q = $('search').value.toLowerCase();
+  for (const li of $('list').children) li.style.display = li.textContent.toLowerCase().includes(q) ? '' : 'none';
+};
+$('search').oninput = filter;
+run().then(filter);
+
+const COLORS={index:['#0f766e','#10302d','#ecf5f3'],login:['#4c3fd1','#1d1b3a','#eeedf8'],register:['#86307a','#2f1230','#f7eef6'],dashboard:['#b4480f','#1f2328','#f4f3f1'],storage:['#334e68','#102a43','#eef2f6']};
+const user=()=>read('user','guest');
+function renderStorage(){
+const list=read('data:'+user(),{expenses:[]}).expenses;
+$('count').textContent=list.length+' expenses saved in this browser for '+user();
+$('saved').replaceChildren(...list.map(x=>item(x.date+' · '+x.category+' · ₹'+x.amount+' '+(x.note||''))));
+$('wipe').textContent='Delete all my expenses';}
+function show(p){
+const inside=user()!=='guest',auth=p==='login'||p==='register';
+if(!COLORS[p])p='index';
+if(!inside&&!auth)p='login';
+if(inside&&auth)p='index';
+document.querySelectorAll('[id^=p-]').forEach(d=>d.hidden=d.id!=='p-'+p);
+$('side').hidden=!inside;document.body.classList.toggle('in',inside);
+document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
+['--main','--ink','--bg'].forEach((k,i)=>document.documentElement.style.setProperty(k,COLORS[p][i]));
+if(p==='storage')renderStorage();
+if(p==='dashboard')run().then(filter);
+scrollTo(0,0);}
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+if(a.id==='logout'){if(!sure){$('ask').showModal();return}sure=false;write('user','guest');editId=null;document.querySelectorAll('form').forEach(f=>f.reset());$('expenseForm').date.value=today;$('expenseForm').querySelector('button').textContent='Add expense';$('verdict').textContent='';$('search').value='';}
+show(a.getAttribute('href').replace('#','').replace('.html',''));});
+let sure=false;
+document.body.insertAdjacentHTML('beforeend','<dialog id="ask" style="border:0;border-radius:14px;padding:24px"><p>Are you sure you want to log out?</p><button id="no">Cancel</button> <button id="yes">Log out</button></dialog>');
+$('no').onclick=()=>$('ask').close();
+$('yes').onclick=()=>{$('ask').close();sure=true;$('logout').click()};
+const who=document.querySelector('#p-login [name=email]');who.type='text';who.parentElement.firstChild.textContent='Name or email';
+document.querySelector('#p-login section').insertAdjacentHTML('beforeend',`<button type='button' id='forgot'>Forgot password?</button><form id='f1' hidden><input id='fid' placeholder='Name or email' required><button>Send OTP</button></form><form id='f2' hidden><input id='code' inputmode='numeric' placeholder='6-digit OTP' required><button>Verify OTP</button></form><form id='f3' hidden><input id='newpass' type='password' minlength='6' placeholder='New password (optional)'><button>Continue to app</button></form><p id='msg' role='status'></p>`);
+let otp=null,who2='';
+const say=t=>$('msg').textContent=t,step=n=>['f1','f2','f3'].forEach((id,i)=>{$(id).hidden=i!==n-1;if(!n)$(id).reset()});
+$('forgot').onclick=()=>{otp=null;step(0);step(1);say('')};
+$('f1').onsubmit=e=>{e.preventDefault();const t=$('fid').value.trim().toLowerCase(),users=read('users',{});who2=users[t]?t:read('names',{})[t];if(!users[who2]){say('No account found.');return}const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);otp={code,until:Date.now()+300000,tries:3};step(2);say('Demo OTP (a real app emails this): '+code)};
+$('f2').onsubmit=e=>{e.preventDefault();if(!otp||Date.now()>otp.until||otp.tries<1){step(1);say('OTP expired. Send a new one.');return}if($('code').value.trim()!==otp.code){otp.tries--;say('Wrong OTP. Tries left: '+otp.tries);return}otp.ok=true;step(3);say('OTP verified. Set a new password, or leave it blank and continue.')};
+$('f3').onsubmit=async e=>{e.preventDefault();if(!otp||!otp.ok)return;const p=$('newpass').value;if(p){const users=read('users',{}),bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));users[who2]=Array.from(new Uint8Array(bytes)).join('-');write('users',users)}write('user',who2);otp=null;step(0);say('');show('index')};
+$('wipe').onclick=()=>{if($('wipe').textContent!=='Tap again to confirm'){$('wipe').textContent='Tap again to confirm';return}
+const key='data:'+user(),db=read(key,{budget:0,expenses:[]});db.expenses=[];write(key,db);renderStorage();};
+document.querySelectorAll('form[data-api]').forEach(f=>f.onsubmit=async e=>{
+e.preventDefault();
+const out=f.querySelector('[role=status]'),d=Object.fromEntries(new FormData(f)),users=read('users',{}),names=read('names',{});
+const typed=d.email.trim().toLowerCase(),email=f.dataset.api.endsWith('login')&&!users[typed]?names[typed]||typed:typed,name=(d.name||'').trim().toLowerCase();
+const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d.password));
+const hash=Array.from(new Uint8Array(bytes)).join('-');
+const isNew=f.dataset.api.endsWith('register');
+if(isNew&&names[name]){out.textContent='That name is already taken.';return}
+if(isNew&&users[email]){out.textContent='Email already registered.';return}
+if(!isNew&&users[email]!==hash){out.textContent='Wrong name, email or password.';return}
+if(isNew){users[email]=hash;write('users',users);names[name]=email;write('names',names)}
+write('user',email);f.reset();out.textContent='';
+show('index');});
+show('login');
+</script></body></html>
